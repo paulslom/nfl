@@ -226,9 +226,13 @@ public class NflGame implements Serializable
 		    	
 		        logger.info(linecount + ". line - " + line);
 		        
-		        if (linecount == 1)
+		        try
 		        {
-		        	continue;
+		        	Integer.parseInt(line.substring(0, 1));
+		        }
+		        catch (Exception e)
+		        {
+		        	continue;  //if the first character is not an integer (game number) then we are still on the title lines.  Loop again.
 		        }
 		       
 		        StringTokenizer st = new StringTokenizer(line, ",");

@@ -208,35 +208,38 @@ public class NflGameDAO implements Serializable
 	{	
 		Map<Integer,String> tempWeeksMap = new HashMap<>();
 		
-		for (int i = 0; i < this.getSeasonGamesList().size(); i++) 
+		if (this.getSeasonGamesList() != null)
 		{
-			DynamoNflGame game = this.getSeasonGamesList().get(i);
-			
-			if (!game.getSgameTypeDesc().equalsIgnoreCase("Regular Season"))
+			for (int i = 0; i < this.getSeasonGamesList().size(); i++) 
 			{
-				continue;
-			}
-			else if (tempWeeksMap.containsKey(game.getIweekNumber()))
-			{
-				continue;
-			}
-			else if (game.getGameDayOfWeek().equalsIgnoreCase("Sun"))
-			{
-				String dtstr = DateToStringConverter.convertToScheduleFormat(game.getDgameDateTime());
-				String opponentName = "";
-				if (game.getIweekNumber() > 9)
+				DynamoNflGame game = this.getSeasonGamesList().get(i);
+				
+				if (!game.getSgameTypeDesc().equalsIgnoreCase("Regular Season"))
 				{
-					//opponentName = "Wk " + game.getIweekNumber() + HTML_CRLF + dtstr;
-					opponentName = "Wk " + game.getIweekNumber() + " " + dtstr;
+					continue;
 				}
-				else
+				else if (tempWeeksMap.containsKey(game.getIweekNumber()))
 				{
-					opponentName = "Wk " + game.getIweekNumber() + " " + dtstr;
+					continue;
 				}
-				tempWeeksMap.put(game.getIweekNumber(),opponentName);				
+				else if (game.getGameDayOfWeek().equalsIgnoreCase("Sun"))
+				{
+					String dtstr = DateToStringConverter.convertToScheduleFormat(game.getDgameDateTime());
+					String opponentName = "";
+					if (game.getIweekNumber() > 9)
+					{
+						//opponentName = "Wk " + game.getIweekNumber() + HTML_CRLF + dtstr;
+						opponentName = "Wk " + game.getIweekNumber() + " " + dtstr;
+					}
+					else
+					{
+						opponentName = "Wk " + game.getIweekNumber() + " " + dtstr;
+					}
+					tempWeeksMap.put(game.getIweekNumber(),opponentName);				
+				}
 			}
 		}
-		
+			
 		Schedule tempSchedule = new Schedule();
 		tempSchedule.setTeam("");
 		
@@ -251,44 +254,47 @@ public class NflGameDAO implements Serializable
 	{
 		this.getTeamRegularSeasonGamesMap().clear();
 		
-		for (int i = 0; i < this.getSeasonGamesList().size(); i++) 
+		if (this.getSeasonGamesList() != null)
 		{
-			DynamoNflGame game = this.getSeasonGamesList().get(i);
-			
-			if (!game.getSgameTypeDesc().equalsIgnoreCase("Regular Season"))
+			for (int i = 0; i < this.getSeasonGamesList().size(); i++) 
 			{
-				continue;
+				DynamoNflGame game = this.getSeasonGamesList().get(i);
+				
+				if (!game.getSgameTypeDesc().equalsIgnoreCase("Regular Season"))
+				{
+					continue;
+				}
+				
+				if (this.getTeamRegularSeasonGamesMap().containsKey(game.getCawayteamCityAbbr()))
+				{
+					Map<Integer,String> tempMap = new HashMap<>(this.getTeamRegularSeasonGamesMap().get(game.getCawayteamCityAbbr()));
+					tempMap.put(game.getIweekNumber(), "@" + game.getChometeamCityAbbr().toLowerCase() + game.getGameTimeOnly().substring(1, 2));
+					this.getTeamRegularSeasonGamesMap().replace(game.getCawayteamCityAbbr(),tempMap);
+				}
+				else
+				{
+					Map<Integer,String> tempMap = new HashMap<>();
+					tempMap.put(game.getIweekNumber(), "@" + game.getChometeamCityAbbr().toLowerCase() + game.getGameTimeOnly().substring(1, 2));
+					this.getTeamRegularSeasonGamesMap().put(game.getCawayteamCityAbbr(),tempMap);
+				}
+				
+				if (this.getTeamRegularSeasonGamesMap().containsKey(game.getChometeamCityAbbr()))
+				{
+					Map<Integer,String> tempMap = new HashMap<>(this.getTeamRegularSeasonGamesMap().get(game.getChometeamCityAbbr()));
+					tempMap.put(game.getIweekNumber(), game.getCawayteamCityAbbr().toUpperCase() + game.getGameTimeOnly().substring(1, 2));
+					this.getTeamRegularSeasonGamesMap().replace(game.getChometeamCityAbbr(),tempMap);
+				}
+				else
+				{
+					Map<Integer,String> tempMap = new HashMap<>();
+					tempMap.put(game.getIweekNumber(), game.getCawayteamCityAbbr().toUpperCase() + game.getGameTimeOnly().substring(1, 2));
+					this.getTeamRegularSeasonGamesMap().put(game.getChometeamCityAbbr(),tempMap);
+				}
 			}
 			
-			if (this.getTeamRegularSeasonGamesMap().containsKey(game.getCawayteamCityAbbr()))
-			{
-				Map<Integer,String> tempMap = new HashMap<>(this.getTeamRegularSeasonGamesMap().get(game.getCawayteamCityAbbr()));
-				tempMap.put(game.getIweekNumber(), "@" + game.getChometeamCityAbbr().toLowerCase() + game.getGameTimeOnly().substring(1, 2));
-				this.getTeamRegularSeasonGamesMap().replace(game.getCawayteamCityAbbr(),tempMap);
-			}
-			else
-			{
-				Map<Integer,String> tempMap = new HashMap<>();
-				tempMap.put(game.getIweekNumber(), "@" + game.getChometeamCityAbbr().toLowerCase() + game.getGameTimeOnly().substring(1, 2));
-				this.getTeamRegularSeasonGamesMap().put(game.getCawayteamCityAbbr(),tempMap);
-			}
-			
-			if (this.getTeamRegularSeasonGamesMap().containsKey(game.getChometeamCityAbbr()))
-			{
-				Map<Integer,String> tempMap = new HashMap<>(this.getTeamRegularSeasonGamesMap().get(game.getChometeamCityAbbr()));
-				tempMap.put(game.getIweekNumber(), game.getCawayteamCityAbbr().toUpperCase() + game.getGameTimeOnly().substring(1, 2));
-				this.getTeamRegularSeasonGamesMap().replace(game.getChometeamCityAbbr(),tempMap);
-			}
-			else
-			{
-				Map<Integer,String> tempMap = new HashMap<>();
-				tempMap.put(game.getIweekNumber(), game.getCawayteamCityAbbr().toUpperCase() + game.getGameTimeOnly().substring(1, 2));
-				this.getTeamRegularSeasonGamesMap().put(game.getChometeamCityAbbr(),tempMap);
-			}
+			establishByeWeeks();
 		}
-		
-		establishByeWeeks();
-		
+				
 		logger.info("done setting team regular season games map");
 	}
 		

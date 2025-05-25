@@ -6,7 +6,7 @@ server:
     register-default-servlet: true
   tomcat:
     relaxed-query-chars: "|,{,},[,]"
-  port: 8443
+  port: 8442
   ssl:
     key-store: ${KEYSTORE_LOCATION}/TomcatJava17.jks
     key-store-password: ${KEYSTORE_PASS}

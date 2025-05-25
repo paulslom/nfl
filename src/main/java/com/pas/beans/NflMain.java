@@ -72,8 +72,8 @@ public class NflMain implements Serializable
 	private boolean renderGameUpdateFields = false;
 	private boolean renderGameId = false;
 	
-	private int defaultSeasonID = 31; //this is the 2024 season.  Move this up every year.
-	private String defaultSeasonYear = "2024"; //Also move this up every year.
+	private int defaultSeasonID = 32; //this is the 2024 season.  Move this up every year.
+	private String defaultSeasonYear = "2025"; //Also move this up every year.
 
 	private NflGameDAO nflGameDAO;
 	private NflPlayoffTeamDAO nflPlayoffTeamDAO;
