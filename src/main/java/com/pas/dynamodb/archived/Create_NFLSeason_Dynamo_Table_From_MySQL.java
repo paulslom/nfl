@@ -25,7 +25,7 @@ import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
 import software.amazon.awssdk.services.dynamodb.model.DescribeTableResponse;
 import software.amazon.awssdk.services.dynamodb.model.ResourceInUseException;
 import software.amazon.awssdk.services.dynamodb.waiters.DynamoDbWaiter;
-
+@Deprecated
 public class Create_NFLSeason_Dynamo_Table_From_MySQL
 {
 	private static Logger logger = LogManager.getLogger(Create_NFLSeason_Dynamo_Table_From_MySQL.class); //log4j for Logging 
@@ -35,7 +35,8 @@ public class Create_NFLSeason_Dynamo_Table_From_MySQL
     public static void main(String[] args) throws Exception
     { 
     	logger.debug("**********  START of program ***********");   	
-    	
+
+		/*
     	 try 
          {
     		 DynamoClients dynamoClients = DynamoUtil.getDynamoClients();
@@ -51,6 +52,8 @@ public class Create_NFLSeason_Dynamo_Table_From_MySQL
     	 {
     		 logger.error("Exception in Create_All_Dynamo_Tables " + e.getMessage(), e);
     	 }
+    	 */
+
 		System.exit(1);
 	}
 

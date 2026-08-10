@@ -72,8 +72,8 @@ public class NflMain implements Serializable
 	private boolean renderGameUpdateFields = false;
 	private boolean renderGameId = false;
 	
-	private int defaultSeasonID = 32; //this is the 2024 season.  Move this up every year.
-	private String defaultSeasonYear = "2025"; //Also move this up every year.
+	private int defaultSeasonID;
+	private String defaultSeasonYear;
 
 	private NflGameDAO nflGameDAO;
 	private NflPlayoffTeamDAO nflPlayoffTeamDAO;
@@ -112,15 +112,28 @@ public class NflMain implements Serializable
 		}		
 	}
 
-	private void loadNflSeasons(DynamoClients dynamoClients)  throws Exception
+	private void loadNflSeasons(DynamoClients dynamoClients) throws Exception
 	{
 		logger.info("entering loadNflSeasons");
 		nflSeasonDAO = new NflSeasonDAO(dynamoClients);
 		nflSeasonDAO.readNflSeasonsFromDB();
-		this.setCurrentSeasonDisplay("Working on Season: " + this.getDefaultSeasonYear());
-		this.setCurrentSelectedSeason(nflSeasonDAO.getFullNflSeasonsMapBySeasonId().get(this.getDefaultSeasonID()));
-		logger.info("Nfl Seasons read in. List size = " + nflSeasonDAO.getFullNflSeasonList().size());		
-    }
+
+		// 1. Get max season year from Dynamo
+		String maxSeasonYear = nflSeasonDAO.getMaxSeasonYear();
+		this.setDefaultSeasonYear(maxSeasonYear);
+
+		// 2. Convert year → season ID
+		// Your DAO already has a map keyed by season year
+		NflSeason maxSeason = nflSeasonDAO.getFullNflSeasonsMapByYear().get(maxSeasonYear);
+		this.setDefaultSeasonID(maxSeason.getiSeasonID());
+
+		// 3. Set current season
+		this.setCurrentSelectedSeason(maxSeason);
+		this.setCurrentSeasonDisplay("Working on Season: " + maxSeasonYear);
+
+		logger.info("Nfl Seasons read in. Max season year = " + maxSeasonYear +
+				", season ID = " + maxSeason.getiSeasonID());
+	}
 	
 	private void loadNflTeams(DynamoClients dynamoClients, List<NflSeason> nflSeasonsList)  throws Exception
 	{
@@ -134,7 +147,7 @@ public class NflMain implements Serializable
 	{
 		logger.info("entering loadNflGames");
 		nflGameDAO = new NflGameDAO(dynamoClients);
-		nflGameDAO.readNflGamesFromDB(this.getDefaultSeasonID());
+		nflGameDAO.readNflGamesFromDB(this.getCurrentSelectedSeason().getiSeasonID());
 		logger.info("Nfl Games read in. List size = " + nflGameDAO.getFullNflGameList().size());		
     }
 	

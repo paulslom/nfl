@@ -332,24 +332,29 @@ public class NflGameDAO implements Serializable
 	{
 		int maxweekid = 0;
 		int maxweeknumber = 0;
-		
-		if (this.getSeasonGamesList() != null)
+
+		// Use ALL games, not just the current season
+		List<DynamoNflGame> allGames = this.getFullNflGameList();
+
+		if (allGames != null)
 		{
-			for (int i = 0; i < this.getSeasonGamesList().size(); i++) 
+			for (DynamoNflGame nflgame : allGames)
 			{
-				DynamoNflGame nflgame = this.getSeasonGamesList().get(i);
-				if (nflgame.getSgameTypeDesc().equalsIgnoreCase("Regular Season") && nflgame.getIweekId() > maxweekid)
+				if (nflgame.getSgameTypeDesc().equalsIgnoreCase("Regular Season"))
 				{
-					maxweekid = nflgame.getIweekId();
-					maxweeknumber = nflgame.getIweekNumber();
+					if (nflgame.getIweekId() > maxweekid)
+					{
+						maxweekid = nflgame.getIweekId();
+						maxweeknumber = nflgame.getIweekNumber();
+					}
 				}
-			}			
+			}
 		}
-		
+
 		this.setMaxRegularSeasonWeekID(maxweekid);
 		this.setMaxRegularSeasonWeekNumber(maxweeknumber);
 	}
-	
+
 	public List<DynamoNflGame> getGameScoresList(String byTeamOrWeek, Integer weekNumberOrTeamID) 
 	{
 		List<DynamoNflGame> returnList = new ArrayList<>();

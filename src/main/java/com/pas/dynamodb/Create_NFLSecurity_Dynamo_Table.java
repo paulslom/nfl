@@ -30,8 +30,6 @@ public class Create_NFLSecurity_Dynamo_Table
     		 DynamoClients dynamoClients = DynamoUtil.getDynamoClients();
     
     		 loadTable(dynamoClients);
-	       	
-	    	 DynamoUtil.stopDynamoServer();
 	    	
 			 logger.debug("**********  END of program ***********");
          }

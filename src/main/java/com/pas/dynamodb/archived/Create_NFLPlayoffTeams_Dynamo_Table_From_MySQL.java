@@ -45,7 +45,7 @@ public class Create_NFLPlayoffTeams_Dynamo_Table_From_MySQL
     		 List<TblPlayoffTeams> playoffTeamsList = getPlayoffTeamsFromMySQLDB();	
     		 loadTable(dynamoClients, playoffTeamsList);
 	       	
-	    	 DynamoUtil.stopDynamoServer();
+	    	 //DynamoUtil.stopDynamoServer();
 	    	
 			 logger.debug("**********  END of program ***********");
          }

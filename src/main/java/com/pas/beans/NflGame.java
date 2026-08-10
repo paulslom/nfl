@@ -204,117 +204,112 @@ public class NflGame implements Serializable
             logger.error("selectGameforAcid exception: " + e.getMessage(), e);
         }
 	}
-    
+
 	public String importScheduleData()
 	{
+		logger.info("importing schedule data from csv file for new season");
+
 		try
 		{
-			String nextYear = nflMain.getNflSeasonDAO().getMaxSeason().getcYear();			
-			
+			// Determine the season we are importing
+			String nextYear = nflMain.getNflSeasonDAO().getMaxSeason().getcYear();
 			nflMain.seasonChange(nextYear);
-			
-			InputStream is = getClass().getClassLoader().getResourceAsStream("data/NFLScheduleData" + nextYear + ".csv"); 
 
-		    BufferedReader reader = new BufferedReader(new InputStreamReader(is));
-		    String line;
-		    
-		    int linecount = 0;
-		    
-		    while ((line = reader.readLine()) != null) 
-		    {
-		    	linecount++;
-		    	
-		        logger.info(linecount + ". line - " + line);
-		        
-		        try
-		        {
-		        	Integer.parseInt(line.substring(0, 1));
-		        }
-		        catch (Exception e)
-		        {
-		        	continue;  //if the first character is not an integer (game number) then we are still on the title lines.  Loop again.
-		        }
-		       
-		        StringTokenizer st = new StringTokenizer(line, ",");
-		        DynamoNflGame dynamoNflGame = new DynamoNflGame();
-		       
-		       //example, should look like this:
-		       //Gameno, weekidNumber, weekNumber, gamedate, gametime,awayid,homeid,gametype
-		       //1,511,1,'Thu 2025-09-04','08:20 PM',5,14,2
-		       
-		       int tokenCount = 0;
-		       String gameDateTime = "";
-		       
-		       while (st.hasMoreTokens()) 
-			   {	 			
-		 			String token = st.nextToken();
-		 			tokenCount++;
-		 			
-		 			switch (tokenCount)
-					{
-		 				case 1:
-		 					gameDateTime = "";
-		 					break;
-		 					
-						case 2:
-							dynamoNflGame.setIweekId(Integer.parseInt(token));
-							break;
-						
-						case 3:
-							dynamoNflGame.setIweekNumber(Integer.parseInt(token));
-							break;
-							
-						case 4:
-							gameDateTime = token.replaceAll("'", "");
-							break;
-							
-						case 5:
-							gameDateTime = gameDateTime + " " + token.replaceAll("'", "");;
-							dynamoNflGame.setGameDateTimeDisplay(gameDateTime);
-							break;							
-						
-						case 6:
-							dynamoNflGame.setIawayTeamID(Integer.parseInt(token));
-							break;							
-							
-						case 7:
-							dynamoNflGame.setIhomeTeamID(Integer.parseInt(token));
-							break;
-												
-						case 8:
-							dynamoNflGame.setIgameTypeId(Integer.parseInt(token));
-							break;
-					}
-		 			
-			   }
-		     	
-			   this.setSelectedGame(dynamoNflGame);
-					       
-		       setAddUpdateFields();
-		       
-		       nflMain.getNflGameDAO().addNflGame(this.getSelectedGame());
-		    }
-		    
-		    reader.close();		
-		    
-			FacesMessage msg = new FacesMessage(FacesMessage.SEVERITY_INFO,"Games successfully imported",null);
-			FacesContext.getCurrentInstance().addMessage(null, msg); 
+			// Get week 18's ID from the prior season
+			int priorWeek18Id = nflMain.getNflGameDAO().getMaxRegularSeasonWeekID();
+			logger.info("Prior season week 18 ID = " + priorWeek18Id);
+
+			// New season week 1 starts at priorWeek18Id + 4
+			int newSeasonWeek1Id = priorWeek18Id + 4;
+			logger.info("New season week 1 ID = " + newSeasonWeek1Id);
+
+			// Load CSV
+			InputStream is = getClass().getClassLoader()
+					.getResourceAsStream("data/NFLScheduleData" + nextYear + ".csv");
+
+			BufferedReader reader = new BufferedReader(new InputStreamReader(is));
+			String line;
+			int linecount = 0;
+
+			while ((line = reader.readLine()) != null)
+			{
+				linecount++;
+				logger.info(linecount + ". line - " + line);
+
+				// Skip header/title lines
+				if (!Character.isDigit(line.charAt(0)))
+				{
+					continue;
+				}
+
+				String[] tokens = line.split(",");
+				if (tokens.length < 6)
+				{
+					logger.warn("Skipping malformed line: " + line);
+					continue;
+				}
+
+				DynamoNflGame game = new DynamoNflGame();
+
+				// CSV format:
+				// 0 = game number (ignored)
+				// 1 = weekNumber
+				// 2 = gameDate
+				// 3 = gameTime
+				// 4 = awayTeamId
+				// 5 = homeTeamId
+
+				int weekNumber = Integer.parseInt(tokens[1]);
+
+				// Compute dynamic weekId
+				int computedWeekId = newSeasonWeek1Id + (weekNumber - 1);
+				game.setIweekId(computedWeekId);
+
+				game.setIweekNumber(weekNumber);
+
+				String gameDate = tokens[2].replace("'", "");
+				String gameTime = tokens[3].replace("'", "");
+				game.setGameDateTimeDisplay(gameDate + " " + gameTime);
+
+				game.setIawayTeamID(Integer.parseInt(tokens[4]));
+				game.setIhomeTeamID(Integer.parseInt(tokens[5]));
+
+				// GameTypeId always = 2 (regular season)
+				game.setIgameTypeId(2);
+
+				this.setSelectedGame(game);
+				setAddUpdateFields();
+
+				nflMain.getNflGameDAO().addNflGame(game);
+			}
+
+			reader.close();
+
+			FacesMessage msg = new FacesMessage(
+					FacesMessage.SEVERITY_INFO,
+					"Games successfully imported",
+					null
+			);
+			FacesContext.getCurrentInstance().addMessage(null, msg);
 		}
 		catch (Exception e)
 		{
-			FacesMessage msg = new FacesMessage(FacesMessage.SEVERITY_ERROR,e.getMessage(),null);
-			FacesContext.getCurrentInstance().addMessage(null, msg); 
+			FacesMessage msg = new FacesMessage(
+					FacesMessage.SEVERITY_ERROR,
+					e.getMessage(),
+					null
+			);
+			FacesContext.getCurrentInstance().addMessage(null, msg);
 			logger.error("importScheduleData exception: " + e.getMessage(), e);
 		}
-		
+
 		return "";
-		
 	}
-	
-	private boolean validateGameEntry() 
+
+	private boolean validateGameEntry()
     {
 		boolean fieldsValidated = true; //assume true, if anything wrong make it false and get out
-		
+
 		if (this.getSelectedGame().getIweekNumber() == null)
 		{
 			fieldsValidated = false;
@@ -327,7 +322,7 @@ public class NflGame implements Serializable
 		{
 			fieldsValidated = false;
 		}
-		
+
 		if (this.getSelectedGame().getGameDateTimeDisplay() == null || this.getSelectedGame().getGameDateTimeDisplay().trim().length() == 0)
 		{
 			fieldsValidated = false;
@@ -335,12 +330,12 @@ public class NflGame implements Serializable
 		else //something in the gamedatetime - make sure it parses in our format
 		{
 			SimpleDateFormat sdf = new SimpleDateFormat("E yyyy-MM-dd HH:mm a");
-	        try 
+	        try
 	        {
 	            Date parsedDate = sdf.parse(this.getSelectedGame().getGameDateTimeDisplay());
 	            logger.debug("parsed date = " + parsedDate);
 	        }
-	        catch (Exception e) 
+	        catch (Exception e)
 	        {
 	        	logger.error("Error parsing date: " + this.getSelectedGame().getGameDateTimeDisplay());
 	        	fieldsValidated = false;
@@ -356,5 +351,5 @@ public class NflGame implements Serializable
 	public void setSelectedGame(DynamoNflGame selectedGame) {
 		this.selectedGame = selectedGame;
 	}
-	
+
 }

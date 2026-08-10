@@ -42,7 +42,7 @@ public class Create_NFLTeam_Dynamo_Table_From_MySQL
     		 List<NflTeam> teamsList = getTeamsFromMySQLDB();	
     		 loadTable(dynamoClients, teamsList);
 	       	
-	    	 DynamoUtil.stopDynamoServer();
+	    	 //DynamoUtil.stopDynamoServer();
 	    	
 			 logger.debug("**********  END of program ***********");
          }
