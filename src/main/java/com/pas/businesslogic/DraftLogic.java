@@ -63,18 +63,28 @@ public class DraftLogic implements Serializable
         }
 	}  	
 
-	private List<Draft> setDraft() throws Exception 
+	private List<Draft> setDraft() throws Exception
 	{
+		draftList.clear(); //this bean is session-scoped; clear out any prior run's rows before rebuilding
+
 		try
 		{
-			//get the playoff teams if any yet.
+			Integer currentSeasonID = nflMain.getCurrentSelectedSeason().getiSeasonID();
+
+			//get the playoff teams if any yet, for the season we're currently working on.
+			//(playoffTeamsList can still be holding a prior season's teams if something upstream
+			//didn't refresh it on season change, so guard on season id here too.)
 			boolean playoffsHaveStarted = false; //assume false;
-			
-			for (int j = 0; j < nflMain.getPlayoffTeamsList().size();) 
+
+			for (int j = 0; j < nflMain.getPlayoffTeamsList().size(); j++)
 			{
-				playoffsHaveStarted = true;
-				logger.debug("j: " + j);
-				break;
+				NflPlayoffTeam playoffTeam = nflMain.getPlayoffTeamsList().get(j);
+				if (playoffTeam.getIseasonId().equals(currentSeasonID))
+				{
+					playoffsHaveStarted = true;
+					logger.debug("j: " + j);
+					break;
+				}
 			}
 			
 			int tempWins = 0;
@@ -93,10 +103,11 @@ public class DraftLogic implements Serializable
 				//is this team a playoff team?  if so assign playoffroundexit = 6 (STILL_ALIVE_IN_PLAYOFFS)
 				if (playoffsHaveStarted)
 				{
-					for (int j = 0; j < nflMain.getPlayoffTeamsList().size(); j++) 
+					for (int j = 0; j < nflMain.getPlayoffTeamsList().size(); j++)
 					{
 						NflPlayoffTeam playoffTeam = nflMain.getPlayoffTeamsList().get(j);
-						if (playoffTeam.getiTeamID() == team.getiTeamID())
+						if (playoffTeam.getiTeamID() == team.getiTeamID()
+						&&  playoffTeam.getIseasonId().equals(currentSeasonID))
 						{
 							draft.setPlayoffRoundExit(STILL_ALIVE_IN_PLAYOFFS);
 							break;

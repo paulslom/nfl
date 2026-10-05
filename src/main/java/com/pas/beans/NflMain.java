@@ -187,7 +187,8 @@ public class NflMain implements Serializable
         nflGameDAO.setTeamGamesMap(this.getCurrentSelectedSeason().getiSeasonID());
         nflGameDAO.establishScheduleTitleRow(this.getCurrentSelectedSeason().getiSeasonID());
         nflTeamDAO.setThisSeasonsTeams(this.getCurrentSelectedSeason().getiSeasonID());
-        nflGameDAO.setMaxRegularSeasonWeek();            
+        nflGameDAO.setMaxRegularSeasonWeek();
+        nflPlayoffTeamDAO.setPlayoffTeamsListBySeason(this.getCurrentSelectedSeason().getiSeasonID());
     }
 	
 	public void selectGameScoresWeek(ActionEvent event) 

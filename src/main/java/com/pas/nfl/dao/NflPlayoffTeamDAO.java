@@ -122,6 +122,18 @@ public class NflPlayoffTeamDAO implements Serializable
 		this.setPlayoffTeamsList(this.getNflPlayoffTeamsMapBySeason().get(maxSeasonID));
 	}
 	
+	public void setPlayoffTeamsListBySeason(Integer seasonId)
+	{
+		if (this.getNflPlayoffTeamsMapBySeason().containsKey(seasonId))
+		{
+			this.setPlayoffTeamsList(this.getNflPlayoffTeamsMapBySeason().get(seasonId));
+		}
+		else //no playoff teams recorded yet for this season (e.g. season just starting)
+		{
+			this.setPlayoffTeamsList(new ArrayList<>());
+		}
+	}
+
 	private void refreshListsAndMaps(String function, NflPlayoffTeam nflplayoffteam)
 	{
 		Integer seasonId = nflplayoffteam.getIseasonId();
