@@ -39,10 +39,15 @@ public class DraftLogic implements Serializable
 	private static Integer SUPER_BOWL_LOSER = 4;
 	private static Integer SUPER_BOWL_WINNER = 5;
 	private static Integer STILL_ALIVE_IN_PLAYOFFS = 6;
+	
+	//the Games Remaining column only shows once this many weeks of scores are in (i.e. we're in week 11 or later)
+	private static final int GAMES_REMAINING_AFTER_WEEK = 10;
 	    
 	@Inject NflMain nflMain;	
 
 	private List<Draft> draftList = new ArrayList<>();
+	
+	private boolean showGamesRemaining = false;
 
 	public void draftReport(ActionEvent event) 
 	{
@@ -66,6 +71,12 @@ public class DraftLogic implements Serializable
 	private List<Draft> setDraft() throws Exception
 	{
 		draftList.clear(); //this bean is session-scoped; clear out any prior run's rows before rebuilding
+		showGamesRemaining = false;
+		
+		//used to decide whether GAMES_REMAINING_AFTER_WEEK weeks of scores have been entered
+		boolean cutoffWeekHasGames = false;
+		boolean cutoffWeekHasUnscoredGame = false;
+		boolean laterWeekHasScoredGame = false;
 
 		try
 		{
@@ -125,14 +136,41 @@ public class DraftLogic implements Serializable
 			    nflMain.setSelectedWeekDescription("");
 			    nflMain.setSelectedTeamID(team.getiTeamID());
 			    
+			    StringBuilder tempGamesRemaining = new StringBuilder();
+			    
 				for (int j = 0; j < nflMain.getGameScoresList().size(); j++)
 				{
 					DynamoNflGame game = nflMain.getGameScoresList().get(j);
 					
-					//go back to top of loop if score not present
-					if (game.getIawayTeamScore() == null
-					|| 	game.getIhomeTeamScore() == null)
+					boolean scoreEntered = game.getIawayTeamScore() != null && game.getIhomeTeamScore() != null;
+					
+					if (REG_SEASON_GAME.equals(game.getIgameTypeId()) && game.getIweekNumber() != null)
+					{
+						int weekNumber = game.getIweekNumber();
+						if (weekNumber == GAMES_REMAINING_AFTER_WEEK)
+						{
+							cutoffWeekHasGames = true;
+							if (!scoreEntered)
+							{
+								cutoffWeekHasUnscoredGame = true;
+							}
+						}
+						else if (weekNumber > GAMES_REMAINING_AFTER_WEEK && scoreEntered)
+						{
+							laterWeekHasScoredGame = true;
+						}
+					}
+					
+					//if score not present, add to games remaining list and go back to top of loop
+					if (!scoreEntered)
+					{
+						if (tempGamesRemaining.length() > 0)
+						{
+							tempGamesRemaining.append(", ");
+						}
+						tempGamesRemaining.append(NFLUtil.getOpponent(team.getiTeamID(), game));
 						continue;
+					}
 					
 					//only count regular season games in wins and losses.  
 					//if this game's type is not a regular season game, do not add to wins and losses.
@@ -201,6 +239,7 @@ public class DraftLogic implements Serializable
 				draft.setWins(tempWins);
 				draft.setLosses(tempLosses);
 				draft.setTies(tempTies);
+				draft.setGamesRemaining(tempGamesRemaining.toString());
 				
 				draft.setOpponentLosses(0);
 				draft.setOpponentWins(0);
@@ -213,6 +252,10 @@ public class DraftLogic implements Serializable
 		{
 			logger.error("Exception in DraftLogic: " + e.getMessage(), e);
 		}
+		
+		//a postponed cutoff-week game may still be unscored, so a scored game in a later week also counts
+		showGamesRemaining = (cutoffWeekHasGames && !cutoffWeekHasUnscoredGame) || laterWeekHasScoredGame;
+		logger.debug("showGamesRemaining = " + showGamesRemaining);
 		
 		//now we need to assign opponent wins and losses...this is a little complicated
 		
@@ -336,6 +379,10 @@ public class DraftLogic implements Serializable
 
 	public void setDraftList(List<Draft> draftList) {
 		this.draftList = draftList;
+	}
+
+	public boolean isShowGamesRemaining() {
+		return showGamesRemaining;
 	}
 	
 }

@@ -62,6 +62,10 @@
 						  <p:column style="width:15%" headerText="Sked Strength Pct">												
 							  <h:outputText value="#{draft.scheduleStrengthPct}"/>															
 						  </p:column>
+						  
+						  <p:column style="width:15%" headerText="Games Remaining" rendered="#{pc_DraftLogic.showGamesRemaining}">
+							  <h:outputText value="#{draft.gamesRemaining}"/>
+						  </p:column>
 	        						  										  
 				     </p:dataTable>
 				     

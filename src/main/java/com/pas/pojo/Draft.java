@@ -13,6 +13,7 @@ public class Draft
 	private Integer opponentTies;
 	private String scheduleStrengthPct;
 	private Integer playoffRoundExit; 
+	private String gamesRemaining;
 	
 	//playoffRoundExit definition:
 	//zero = non-playoff team
@@ -130,6 +131,14 @@ public class Draft
 
 	public void setScheduleStrengthPct(String scheduleStrengthPct) {
 		this.scheduleStrengthPct = scheduleStrengthPct;
+	}
+
+	public String getGamesRemaining() {
+		return gamesRemaining;
+	}
+
+	public void setGamesRemaining(String gamesRemaining) {
+		this.gamesRemaining = gamesRemaining;
 	}
 
 	
